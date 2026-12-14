@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>EITC Quiz Time</title>
+<style>
+:root{--bg:#050a1c;--card:#0d1a3d;--line:#1f3a7a;--tx:#eaf1ff;--mut:#8fa6d8;--cy:#27e0ff;--blue:#2f6bff;--or:#ff8a1f;--ok:#19e68c;--ko:#ff4d6d;--mono:Consolas,'SF Mono',Menlo,'Courier New',monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.4 system-ui,Calibri,Arial,sans-serif;min-height:100vh;min-height:100dvh;
+ background-image:linear-gradient(#1f3a7a22 1px,transparent 1px),linear-gradient(90deg,#1f3a7a22 1px,transparent 1px),radial-gradient(700px 380px at 85% -5%,#1d4fd966,transparent);background-size:32px 32px,32px 32px,auto}
+#app{max-width:520px;margin:auto;padding:14px 16px 20px;min-height:100dvh;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}.top img{height:40px}.top .t{font:700 15px var(--mono);color:var(--cy);flex:1;line-height:1.15}.top .t small{display:block;color:var(--mut);font-weight:400}
+.top .g{font:700 13px var(--mono);background:#0a1330;border:1px solid var(--line);border-radius:8px;padding:5px 9px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{background:#0b1634ee;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 0 24px #27e0ff12}
+h1{font:800 24px var(--mono);margin:0 0 6px;color:var(--cy)}h2{font:700 17px var(--mono);margin:12px 0 4px}.mut{color:var(--mut)}
+input{width:100%;font:inherit;color:var(--tx);background:#071029;border:1px solid var(--line);border-radius:10px;padding:13px;margin:5px 0;outline:none}input:focus{border-color:var(--cy);box-shadow:0 0 0 2px #27e0ff33}
+.btn{width:100%;background:linear-gradient(135deg,var(--or),#ffb347);color:#1b1000;border:0;border-radius:12px;padding:15px;font:800 18px var(--mono);margin-top:8px;box-shadow:0 4px 0 #a85a0c}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a85a0c}.btn.ghost{background:transparent;color:var(--tx);border:1px dashed var(--line);box-shadow:none;font-size:15px}.btn:disabled{opacity:.5}
+.err{color:var(--ko);min-height:22px;font-family:var(--mono);font-size:14px}.mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.mid img{max-width:70%;max-height:36vh;object-fit:contain}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}.chips span{background:#0a1330;border:1px solid var(--line);border-radius:6px;padding:3px 10px;font:14px var(--mono)}
+.bub{background:#fff;color:#0b1634;border-radius:16px;padding:10px 16px;font-weight:700;position:relative;margin-bottom:14px}.bub:after{content:"";position:absolute;left:50%;bottom:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0;margin-left:-10px}
+.dom{text-align:center;color:var(--mut);font:14px var(--mono);margin-bottom:6px}.bar{height:12px;border-radius:8px;background:#071029;overflow:hidden;margin:6px 0 10px;border:1px solid var(--line)}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--or));width:100%}
+.tl{text-align:center;font:800 54px var(--mono);font-variant-numeric:tabular-nums;color:var(--cy);text-shadow:0 0 18px #27e0ff88}.tl.low{color:var(--ko);text-shadow:0 0 18px #ff4d6d99;animation:pul .5s infinite alternate}
+@keyframes pul{to{transform:scale(1.12)}}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;margin-bottom:8px}.ch.n3,.ch.n5{}.ch button{font:800 54px var(--mono);border:3px solid;color:#fff;border-radius:18px;min-height:96px;transition:.12s;position:relative;text-shadow:0 2px 0 #0006}
+.ch button.c0{background:#1d4fd9;border-color:#6d92ff}.ch button.c1{background:#d97a12;border-color:#ffc06b}.ch button.c2{background:#0f9a64;border-color:#5cf0b0}.ch button.c3{background:#c2185b;border-color:#ff7fb4}.ch button.c4{background:#6a3fd1;border-color:#b79bff}.ch button.c5{background:#0e8ea3;border-color:#6aeaff}
+.ch button:not(.on){filter:saturate(.55) brightness(.62)}.ch button.on{transform:scale(.96);box-shadow:0 0 0 4px #fff,0 0 26px #fff6}.ch button.on:after{content:"✓";position:absolute;top:6px;right:12px;font-size:22px}.ch button:disabled{opacity:.6}
+.ch.rev button.ok{filter:none;box-shadow:0 0 22px var(--ok)}.ch.rev button.ko{filter:saturate(.2) brightness(.45)}.ch.rev button.sel{outline:4px solid #fff}
+.hint{text-align:center;color:var(--mut);margin:2px 0 8px;font-size:14px}.sent{text-align:center;color:var(--ok);font:700 15px var(--mono);min-height:24px}
+.pts{font:800 64px var(--mono);color:var(--ok);text-shadow:0 0 20px #19e68c88;animation:pop .5s}.pts.z{color:var(--ko);text-shadow:none}.mas{height:110px;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent);animation:bounce .7s infinite alternate}.mas.sad{animation:shake .5s 3}
+@keyframes bounce{to{transform:translateY(-10px) rotate(4deg)}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes pop{from{transform:scale(.4);opacity:0}}
+.rank{font:800 90px var(--mono);color:var(--or)}.float{animation:bounce 1.2s infinite alternate}
+.cur:after{content:"_";animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div>
+<script>
+let T=null,V=null,sel=[],selKey='',off=0,ev=null,err='',members=[''];
+try{T=localStorage.getItem('sq_t')}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>String(Math.round(n*100)/100).replace('.',','),L='ABCDEF';
+function connect(){if(ev)ev.close();ev=new EventSource('/events?t='+encodeURIComponent(T||''));
+ ev.onmessage=m=>{V=JSON.parse(m.data);off=V.now-Date.now();
+  if(T&&!V.me){T=null;try{localStorage.removeItem('sq_t')}catch(e){}}
+  const k=V.d+'-'+V.qn;if(V.phase==='question'||V.phase==='reveal'){if(k!==selKey){selKey=k;sel=(V.sel||[]).slice();try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}else if(V.phase==='reveal')sel=(V.sel||[]).slice()}
+  render()}}
+const topb=()=>`<div class="top"><img src="img/logo.png" alt=""><div class="t">EITC<span class="cur"></span><small>QUIZ_TIME.exe</small></div>${V&&V.me?`<div class="g">${esc(V.me.name)}</div>`:''}</div>`;
+function join(){return topb()+`<div class="mid" style="flex:0"><div class="bub">Salut ! Crée ton équipe 👇</div><img class="float" src="img/mascot.png" alt="" style="max-height:20vh"></div><div class="card"><h1>&gt; rejoindre()</h1><p class="mut">Un seul téléphone par groupe : c'est lui qui répond pour toute l'équipe.</p>
+<input id="gn" placeholder="Nom du groupe" maxlength="28" autocomplete="off"><h2>Membres</h2>
+${members.map((m,i)=>`<input class="mi" data-i="${i}" value="${esc(m)}" placeholder="Prénom Nom" maxlength="28" autocomplete="off">`).join('')}
+<button class="btn ghost" id="addm" ${members.length>=8?'disabled':''}>+ ajouter un membre</button><div class="err" id="er">${esc(err)}</div><button class="btn" id="go">REJOINDRE ▶</button></div>`}
+function render(){const a=document.getElementById('app');
+ if(!V){a.innerHTML=topb()+'<div class="mid mut">Connexion…</div>';return}
+ if(!V.me){if(document.getElementById('go'))return;const keep=document.getElementById('gn');const gv=keep?keep.value:'';a.innerHTML=join();document.getElementById('gn').value=gv;bindJoin();return}
+ let h=topb();const n=V.opts?V.opts.length:4;
+ if(V.phase==='lobby')h+=`<div class="mid"><div class="bub">Bienvenue ${esc(V.me.name)} !</div><img class="float" src="img/mascot.png" alt=""><h1 style="margin-top:12px">Tu es dans la place</h1><p class="mut">Le quiz va bientôt commencer. Reste sur cette page.</p><div class="chips">${V.me.members.map(m=>`<span>${esc(m)}</span>`).join('')}</div></div>`;
+ else if(V.phase==='between')h+=`<div class="mid"><img class="mas" src="img/head.png" alt=""><h1 style="margin-top:12px">Quiz terminé</h1><p class="mut">En attente du prochain domaine…<br>Le classement sera annoncé à la fin de la formation.</p></div>`;
+ else if(V.phase==='question'){h+=`<div class="dom">${V.ic} ${esc(V.dom)} · Q${V.qn}/${V.qtot} · ${fmt(V.pts)} pt${V.pts>1?'s':''}</div><div class="tl" id="tl">${V.dur}</div><div class="bar"><i id="bi"></i></div><div class="hint">Regarde la question sur l'écran · plusieurs réponses possibles</div><div class="ch" id="ch">${V.opts.map((_,p)=>`<button data-p="${p}" class="c${p} ${sel.includes(p)?'on':''}">${L[p]}</button>`).join('')}</div><div class="sent" id="st">${sel.length?'✓ envoyé : '+sel.slice().sort().map(p=>L[p]).join(', '):'choisis ta réponse'}</div>`}
+ else if(V.phase==='reveal'){const g=V.got||0,full=g>=V.pts;h+=`<div class="dom">${V.ic} ${esc(V.dom)} · Q${V.qn}/${V.qtot}</div><div class="mid" style="flex:0;margin:4px 0"><img class="mas ${g?'':'sad'}" src="img/head.png" alt=""><div class="pts ${g?'':'z'}">+${fmt(g)} pt${g>1?'s':''}</div><p class="mut">${full?'Parfait ! 🔥':g>0?'Pas mal, réponse partielle.':'Raté, courage !'}</p></div><div class="ch rev">${V.opts.map((_,p)=>`<button disabled class="c${p} ${V.correct.includes(p)?'ok':'ko'} ${sel.includes(p)?'sel':''}">${L[p]}</button>`).join('')}</div><div class="hint">Lumineux = bonne réponse · contour blanc = ton choix</div>`}
+ else if(V.phase==='final'){if(V.final){const r=V.final.rank;h+=`<div class="mid"><div style="font-size:80px">${r==1?'🥇':r==2?'🥈':r==3?'🥉':'🎉'}</div><div class="rank">${r}<small style="font-size:30px">${r==1?'er':'e'}</small></div><h2>${esc(V.me.name)}</h2><p class="pts" style="font-size:40px">${fmt(V.final.total)} pts</p>${r==1?'<img class="mas" src="img/mascot.png" style="height:150px" alt="">':''}</div>`}else h+=`<div class="mid"><img class="mas" src="img/head.png" alt=""><h1 style="margin-top:12px">Classement final</h1><p class="mut">Regarde l'écran : ta place sera annoncée bientôt… 🥁</p></div>`}
+ a.innerHTML=h;
+ if(V.phase==='question'){document.querySelectorAll('#ch button').forEach(b=>b.onclick=()=>pick(+b.dataset.p))}}
+function bindJoin(){document.querySelectorAll('.mi').forEach(i=>i.oninput=()=>members[+i.dataset.i]=i.value);
+ document.getElementById('addm').onclick=()=>{members.push('');const gv=document.getElementById('gn').value;document.getElementById('app').innerHTML=join();document.getElementById('gn').value=gv;bindJoin();const l=document.querySelectorAll('.mi');l[l.length-1].focus()};
+ document.getElementById('go').onclick=async()=>{err='';const name=document.getElementById('gn').value;
+  const r=await fetch('/api/join',{method:'POST',body:JSON.stringify({name,members})}),j=await r.json();
+  if(j.err){err=j.err;document.getElementById('er').textContent=err;return}T=j.token;try{localStorage.setItem('sq_t',T)}catch(e){}connect()}}
+async function pick(p){if(!V||V.phase!=='question')return;const i=sel.indexOf(p);i<0?sel.push(p):sel.splice(i,1);
+ document.querySelectorAll('#ch button').forEach(b=>b.classList.toggle('on',sel.includes(+b.dataset.p)));
+ const st=document.getElementById('st'),txt=()=>sel.length?'✓ envoyé : '+sel.slice().sort().map(q=>L[q]).join(', '):'choisis ta réponse';st.textContent=sel.length?'⏳ envoi…':txt();
+ try{const r=await fetch('/api/answer',{method:'POST',body:JSON.stringify({t:T,sel})});st.textContent=r.ok?txt():'temps écoulé'}catch(e){st.textContent='⚠ connexion perdue, retouche ta réponse'}}
+setInterval(()=>{if(!V||V.phase!=='question')return;const l=Math.max(0,(V.endsAt-(Date.now()+off))/1000),tl=document.getElementById('tl'),bi=document.getElementById('bi');if(!tl)return;tl.textContent=Math.ceil(l);tl.classList.toggle('low',l<=5);bi.style.width=Math.min(100,l/V.dur*100)+'%';if(l<=0)document.querySelectorAll('#ch button').forEach(b=>b.disabled=true)},100);
+connect();render();
+setInterval(()=>{fetch('/ping?_='+Date.now(),{cache:'no-store'}).catch(()=>{})},240000);
+</script></body></html>

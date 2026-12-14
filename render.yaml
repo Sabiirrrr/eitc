@@ -1,0 +1,20 @@
+databases:
+  - name: eitc-quiz-db
+    plan: free
+    databaseName: eitcquiz
+    user: eitcquiz
+
+services:
+  - type: web
+    name: eitc-quiz
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eitc-quiz-db
+          property: connectionString
+      - key: HOSTKEY
+        generateValue: true
